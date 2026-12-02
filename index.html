@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix-It Queue</title>
+<style>
+body{font-family:Arial;background:#0f172a;color:white;padding:16px}
+.card{background:white;color:black;padding:14px;border-radius:12px;margin:10px 0}
+button{padding:10px 14px;border:0;border-radius:10px;font-weight:bold;margin:4px 4px 0 0}
+.waiting{background:#facc15}.progress{background:#38bdf8}.done{background:#22c55e}
+input,textarea{width:100%;padding:10px;margin:6px 0;border-radius:10px;border:1px solid #ccc}
+</style>
+</head>
+<body>
+<h1>Fix-It Queue</h1>
+<p>Customer posts a job → gets a ticket → watches Waiting → In Progress → Ticket Done</p>
+<h3>Add Job</h3>
+<input id="title" placeholder="Title - ex: Leaky faucet">
+<textarea id="desc" placeholder="Description"></textarea>
+<input id="photo" placeholder="Photo link (optional)">
+<button style="background:#22c55e" onclick="addJob()">+ Add Job / Get Ticket</button>
+<h3>Queue</h3>
+<div id="list">Loading...</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://xypzrkcocsfypvngjczz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_T7PM84Ja0lSqslzzzzzLlg_doWck9kI";
+const supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function loadJobs(){
+  const { data } = await supa.from('jobs').select('*').order('id', {ascending:false});
+  let html = "";
+  (data||[]).forEach(j=>{
+    html += `<div class="card"><b>#${j.id} - ${j.title}</b><br>${j.description||''}<br><b>Status: ${j.status}</b><br>
+    <button class="waiting" onclick="setStatus(${j.id},'Waiting')">Waiting</button>
+    <button class="progress" onclick="setStatus(${j.id},'In Progress')">In Progress</button>
+    <button class="done" onclick="setStatus(${j.id},'Ticket Done')">Ticket Done</button></div>`;
+  });
+  document.getElementById('list').innerHTML = html || "No jobs yet";
+}
+async function addJob(){
+  const title = document.getElementById('title').value;
+  const description = document.getElementById('desc').value;
+  const photo_url = document.getElementById('photo').value;
+  if(!title) return alert('Type a title');
+  await supa.from('jobs').insert([{title, description, photo_url, status:'Waiting'}]);
+  document.getElementById('title').value=""; document.getElementById('desc').value=""; document.getElementById('photo').value="";
+  loadJobs();
+}
+async function setStatus(id, status){
+  await supa.from('jobs').update({status}).eq('id', id);
+  loadJobs();
+}
+loadJobs();
+</script>
+</body>
+</html>
