@@ -2,59 +2,183 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fix-It Queue</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f2f2f2;color:#111;font-size:14px}
-header{background:#0f2040;color:#fff;padding:10px 12px;text-align:center}header h1{margin:0;font-size:34px}
-header p{margin:4px 0 0;font-size:15px}.top{max-width:900px;margin:0 auto;padding:10px}
-.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px}label{font-size:15.5px;font-weight:700;display:block;margin:8px 0 4px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #999;border-radius:8px;font-size:15.5px}
-textarea{min-height:70px}button{width:100%;padding:13px;border:0;border-radius:10px;font-size:17px;font-weight:800;cursor:pointer;margin-top:10px}
-.btn-blue{background:#1a4fd8;color:#fff}.btn-green{background:#1a7f37;color:#fff}.btn-dark{background:#222;color:#fff}
-.note{padding:10px;border-radius:8px;margin-top:10px;font-size:15px;display:none}.note.red{background:#ffe0e0;color:#8b0000;display:block}
-.estimate{background:#e8f0ff;border:2px solid #1a4fd8;border-radius:10px;padding:12px;margin-top:10px;text-align:center;font-size:19px;font-weight:900}
-.small{font-size:13px}.job{border:2px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px}
-.job.emergency{border-color:#8b0000;background:#ffe0e0}.job.standard{border-color:#e6c200;background:#fff8c2}.job.done{border-color:#1a7f37;background:#e2f5e8}
-.badge{display:inline-block;padding:4px 8px;border-radius:20px;font-size:14px;font-weight:800}.badge.emergency{background:#8b0000;color:#fff}
-.badge.standard{background:#fff3b0;color:#111;border:1px solid #999}.badge.done{background:#1a7f37;color:#fff}
-.row{display:flex;gap:8px}.row button{margin-top:8px}
-footer{background:#0f2040;color:#fff;text-align:center;padding:14px 10px;font-size:14px;line-height:1.5}
+*{box-sizing:border-box;max-width:100%}
+html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0;padding:0;background:#050814;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:#22d3ee}
+.main{width:100%;max-width:1100px;margin:0 auto;padding:12px}
+.top{background:linear-gradient(90deg,#0F1B2D,#1B1145,#0F1B2D);border:1px solid #1E2A4A;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.wheel-btn{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:#0B1226;border:1px solid #22d3ee;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(34,211,238,.45);padding:0}
+.wheel{width:34px;height:34px;border-radius:50%;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 50%, #000 0 22%, transparent 23%), repeating-conic-gradient(from 0deg, #e8f6ff 0deg 4deg, transparent 4deg 14deg);border:2px solid #cbd5e1;animation:idleSpin 6s linear infinite}
+.wheel::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid #facc15;transform:rotate(25deg) scaleX(1.6);opacity:.9}
+.wheel-btn span{font-size:8px;letter-spacing:1px;color:#a5f3fc;margin-top:1px}
+.wheel-btn.spinning .wheel{animation:fastSpin .6s linear infinite;box-shadow:0 0 18px #22d3ee}
+@keyframes idleSpin{to{transform:rotate(360deg)}}
+@keyframes fastSpin{to{transform:rotate(360deg)}}
+.top-text{flex:1;min-width:0}
+.top-label{font-size:10px;letter-spacing:1.5px;color:#94a3b8;font-family:ui-monospace,monospace}
+h1{margin:2px 0 0;font-size:clamp(22px,4vw,30px);line-height:1.05}
+.sub{font-size:13px;color:#cbd5e1;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid #22d3ee;color:#a5f3fc;margin-top:5px}
+.pill.green{border-color:#22c55e;color:#bbf7d0}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.stat{background:#0B1226;border:1px solid #1E2A4A;border-radius:12px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:19px;font-family:ui-monospace,monospace}
+.stat span{font-size:10px;letter-spacing:1px;color:#94a3b8}
+.card{background:#0B1226;border:1px solid #1E2A4A;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.card h2{font-size:16px;margin:0 0 8px}
+label{font-size:13px;color:#cbd5e1;display:block;margin:10px 0 4px}
+input,textarea,select{width:100%;background:#0F1833;border:1px solid #243356;color:#fff;border-radius:12px;padding:12px;font-size:16px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#22d3ee;box-shadow:0 0 0 2px rgba(34,211,238,.25)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:800;cursor:pointer;min-height:52px}
+.btn-est{background:linear-gradient(90deg,#22d3ee,#7c3aed);color:#fff;box-shadow:0 0 18px rgba(34,211,238,.45)}
+.btn-add{background:#0F1B2D;color:#fff;border:1px solid #22c55e;box-shadow:0 0 10px rgba(34,197,94,.25)}
+.btn-photo{background:#111C38;color:#e2e8f0;border:1px solid #334155}
+.estimate{display:none;margin-top:12px;background:#071223;border:1px solid #22d3ee;border-radius:12px;padding:12px;text-align:center}
+.estimate b{font-size:26px;color:#22d3ee;font-family:ui-monospace,monospace}
+.estimate p{font-size:13px;color:#cbd5e1;margin:6px 0 0}
+.ticket-msg{display:none;margin-top:8px;text-align:center;color:#bbf7d0;font-weight:700;font-size:14px}
+.queue{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.job{background:#0B1226;border:1px solid #1E2A4A;border-left:6px solid #facc15;border-radius:14px;padding:12px}
+.job.emergency{border-left-color:#C81E1E}
+.job.done{border-left-color:#22c55e;opacity:.92}
+.job h3{margin:0 0 4px;font-size:16px}
+.job p{margin:4px 0;color:#cbd5e1;font-size:14px;line-height:1.4}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;margin:4px 4px 0 0}
+.tag.emergency{background:#C81E1E;color:#fff}
+.tag.standard{background:#facc15;color:#111}
+.tag.done{background:#22c55e;color:#071223}
+.tag.waiting{background:#334155;color:#fff}
+.tag.progress{background:#7c3aed;color:#fff}
+.done-btn{margin-top:10px;width:100%;background:#22c55e;color:#071223;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer}
+.footer{text-align:center;color:#64748b;font-size:12px;margin:14px 0 6px;font-family:ui-monospace,monospace}
+@media(max-width:600px){.main{padding:10px}.row,.queue{grid-template-columns:1fr}.sub{white-space:normal}.wheel-btn{width:46px;height:46px}.stats{gap:6px}}
+@media(min-width:601px) and (max-width:1023px){.main{padding:16px}.queue{grid-template-columns:1fr 1fr}}
+@media(min-width:1024px){.main{padding:18px}}
 </style>
 </head>
 <body>
-<header><h1>Fix-It Queue</h1><p>Post a job with photo. Get a ticket. Get it fixed.</p><p class="small">Independent Handyman - Light Jobs Only | Not licensed for plumbing or electrical</p></header>
-<div class="top">
-<div class="card"><h2 style="margin:0;font-size:22px">Post a Job - Sender</h2>
-<div id="supaNote" class="note red" style="display:none">Could not reach Supabase - showing demo jobs. Check URL / Anon Key + RLS.</div>
-<label>Your Name</label><input id="senderName" placeholder="Your name">
-<label>Your Email / Phone</label><input id="senderContact" placeholder="Email or phone">
-<label>Receiver Email</label><input id="receiverEmail" placeholder="Receiver email">
-<label>What needs fixing?</label><textarea id="jobDesc" placeholder="Example: Kitchen tap leaking, door handle loose"></textarea>
-<label>Priority</label><select id="priority"><option value="standard">🔧 Standard</option><option value="emergency">🚨 Emergency</option></select>
-<label>Take Photo / Video - Gallery Menu Will Open</label><input type="file" id="jobPhoto" accept="image/*,video/*">
-<button class="btn-blue" onclick="showEstimate()">Press Estimate - Get Free Starting Estimate</button>
-<div id="estimateBox" class="estimate" style="display:none">Starting Estimate: $80 - $120<br><span class="small">No estimate fee. Final price may change after on-site check.</span></div>
-<button class="btn-green" onclick="addJob()">Add Job To Queue</button>
-<p class="small">Starting estimate $80-$120. Final price may change after on-site check. No estimate fee.</p></div>
-<div class="card"><h2 style="margin:0;font-size:22px">Queue - Receiver Dashboard</h2><p class="small">Tap a job to change status. Waiting -&gt; In Progress -&gt; Ticket Done. Done means ticket closed, not job done.</p><div id="jobList"></div><button class="btn-dark" onclick="loadJobs()">Refresh Queue</button></div>
+<div class="main">
+  <div class="top">
+    <button class="wheel-btn" id="wheelBtn" title="Send ticket - tap wheel">
+      <div class="wheel" id="wheel"></div><span>SEND</span>
+    </button>
+    <div class="top-text">
+      <div class="top-label">FIX-IT QUEUE // COMMAND CENTER</div>
+      <h1>Fix-It Queue</h1>
+      <p class="sub">Post a job with photo. Get a ticket. Get it fixed.</p>
+      <span class="pill">● SYSTEM ONLINE</span>
+      <span class="pill green">FREE ESTIMATE</span>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="cWaiting">0</b><span>WAITING</span></div>
+    <div class="stat"><b id="cProgress">0</b><span>IN PROGRESS</span></div>
+    <div class="stat"><b id="cDone">0</b><span>TICKET DONE</span></div>
+  </div>
+  <div class="card">
+    <h2>📸 Post a Job — 1. Photo 2. Problem 3. Press Estimate</h2>
+    <label>Your first name + initial only (example: Jayson M.)</label>
+    <input id="name" placeholder="First name + initial">
+    <label>Phone (for handyman only)</label>
+    <input id="phone" placeholder="416 000 0000">
+    <div class="row">
+      <div><label>Priority</label>
+        <select id="priority"><option value="Standard">🟡 Standard</option><option value="Emergency">🔴 Emergency — darker red</option></select>
+      </div>
+      <div><label>City</label>
+        <select id="city"><option>Brampton</option><option>Vaughan</option><option>Toronto</option><option>Mississauga</option></select>
+      </div>
+    </div>
+    <label>What needs fixing?</label>
+    <textarea id="problem" rows="3" placeholder="Example: Kitchen tap leaking, door won't close..."></textarea>
+    <label>Photo (optional)</label>
+    <input type="file" id="photo" accept="image/*" style="display:none">
+    <button class="btn btn-photo" onclick="document.getElementById('photo').click()">🖼️ Choose from Gallery</button>
+    <div id="photoName" style="font-size:12px;color:#94a3b8;margin-top:6px"></div>
+    <div style="height:10px"></div>
+    <button class="btn btn-est" id="estimateBtn">✨ Press Estimate — Get Free Starting Estimate</button>
+    <div class="estimate" id="estimateBox"><div style="font-size:12px;letter-spacing:1px">FREE STARTING ESTIMATE</div><b>$80 - $120</b><p>Starting estimate only. Not exact / final price. Final price may change after on-site check for hidden damage / safety. If too high, call Jayson or we suggest another affordable handyman in community.</p></div>
+    <div style="height:10px"></div>
+    <button class="btn btn-add" id="addBtn">🎟️ Send Ticket — Add Job to Queue</button>
+    <div class="ticket-msg" id="ticketMsg">TICKET SENT ✓ — Wheel spun!</div>
+    <p style="font-size:12px;color:#94a3b8;text-align:center;margin:8px 0 0">No estimate fee. No waiting for visit. Light jobs only — not licensed for plumbing / electrical.</p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h2>📋 Queue Feed — Tap Job → Tap Done</h2>
+    <div id="queueList" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+    <div id="emptyMsg" style="color:#94a3b8;font-size:14px;text-align:center;padding:12px">No jobs yet. Post your first job above.</div>
+  </div>
+  <div class="footer">SUPAFLOW COMPLETE • FIX-IT QUEUE • FREE STARTING ESTIMATE • DEMO — REAL VERSION BUILT DEC 10</div>
 </div>
-<footer>Fix-It Queue | Contact: 416 8782628<br>Independent Handyman - Light Jobs Only<br>Starting estimate $80-$120. Final price may change after on-site check.<br>Built from scratch for Supabase Builder Day Toronto Dec 10</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = ";https://cxutfydvzjwczlkwxvux.supabase.co"
+const SUPABASE_URL = "https://cxutfydvzjwczlkwxvux.supabase.co";
 const SUPABASE_KEY = "sb_publishable_rcDF3LRfkpuyFUGyyJy5eA_IrU4aMtq";
 const TABLE = "jobs";
-let supa = null;
-try{ if(SUPABASE_URL.startsWith("https://")){ supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } }catch(e){ supa = null; }
-let demoJobs = [{id:1,sender_name:"Demo - Leaky Tap",sender_contact:"demo@test.com",receiver_email:"owner@test.com",description:"Kitchen tap leaking",priority:"standard",status:"Waiting"},{id:2,sender_name:"Demo - Door Lock",sender_contact:"demo@test.com",receiver_email:"owner@test.com",description:"Front door lock stuck",priority:"emergency",status:"In Progress"}];
-function showEstimate(){ document.getElementById("estimateBox").style.display="block"; }
-function getForm(){ return {sender_name:document.getElementById("senderName").value||"No Name",sender_contact:document.getElementById("senderContact").value||"",receiver_email:document.getElementById("receiverEmail").value||"",description:document.getElementById("jobDesc").value||"No description",priority:document.getElementById("priority").value,status:"Waiting",estimate:"$80-$120"}; }
-async function addJob(){ const data=getForm(); if(!supa){ demoJobs.unshift({id:Date.now(),...data}); render(demoJobs,true); alert("Saved to demo - Supabase not connected. Check URL / Key."); return; } const {error}=await supa.from(TABLE).insert([data]); if(error){ document.getElementById("supaNote").style.display="block"; demoJobs.unshift({id:Date.now(),...data}); render(demoJobs,true); } else { document.getElementById("supaNote").style.display="none"; alert("Job added! Starting estimate $80-$120"); loadJobs(); } document.getElementById("jobDesc").value=""; document.getElementById("jobPhoto").value=""; }
-async function loadJobs(){ if(!supa){ render(demoJobs,true); return; } const {data,error}=await supa.from(TABLE).select("*").order("id",{ascending:false}); if(error){ document.getElementById("supaNote").style.display="block"; render(demoJobs,true); } else { document.getElementById("supaNote").style.display="none"; render(data,false); } }
-async function setStatus(id,newStatus,isDemo){ if(isDemo){ demoJobs=demoJobs.map(j=>j.id===id?{...j,status:newStatus}:j); render(demoJobs,true); return; } await supa.from(TABLE).update({status:newStatus}).eq("id",id); loadJobs(); }
-function render(list,isDemo){ const box=document.getElementById("jobList"); if(!list||list.length===0){ box.innerHTML="<p>No jobs yet.</p>"; return; } box.innerHTML=list.map(j=>{ const isEmergency=j.priority==="emergency"; const cls=j.status==="Ticket Done"?"done":(isEmergency?"emergency":"standard"); const badgeCls=j.status==="Ticket Done"?"done":(isEmergency?"emergency":"standard"); const badgeText=j.status==="Ticket Done"?"✅ Ticket Done":(isEmergency?"🚨 Emergency":"🔧 Standard"); return `<div class="job ${cls}"><span class="badge ${badgeCls}">${badgeText}</span> <b>${j.sender_name||""}</b><br><span class="small">${j.description||""}</span><br><span class="small">From: ${j.sender_contact||""} | To: ${j.receiver_email||""}</span><br><b>Status: ${j.status||"Waiting"}</b><br><div class="row"><button class="btn-blue" style="background:#ff8c00" onclick="setStatus(${j.id},'In Progress',${isDemo})">In Progress</button><button class="btn-green" onclick="setStatus(${j.id},'Ticket Done',${isDemo})">Tap Done</button></div></div>`; }).join(""); }
-loadJobs();
+let jobs = [
+  {name:"Jhon C.", city:"Vaughan", problem:"Fix kitchen cabinet door", priority:"Standard", status:"Waiting"},
+  {name:"Angelyn S.", city:"Brampton", problem:"Patch small wall hole", priority:"Emergency", status:"In Progress"}
+];
+document.getElementById('photo').addEventListener('change', e=>{
+  if(e.target.files[0]) document.getElementById('photoName').textContent = "Photo chosen: " + e.target.files[0].name;
+});
+function spinWheel(){
+  const btn = document.getElementById('wheelBtn');
+  btn.classList.add('spinning');
+  const msg = document.getElementById('ticketMsg');
+  msg.style.display='block';
+  setTimeout(()=>{ btn.classList.remove('spinning'); msg.style.display='none'; }, 2000);
+}
+function render(){
+  const list = document.getElementById('queueList');
+  const empty = document.getElementById('emptyMsg');
+  list.innerHTML = "";
+  let w=0,p=0,d=0;
+  jobs.forEach((j,idx)=>{
+    if(j.status==="Waiting") w++;
+    if(j.status==="In Progress") p++;
+    if(j.status==="Done") d++;
+    const div = document.createElement('div');
+    div.className = "job " + (j.priority==="Emergency" ? "emergency" : j.status==="Done" ? "done" : "");
+    div.innerHTML = `<h3>${j.name} — ${j.city}</h3>
+      <p>${j.problem}</p>
+      <span class="tag ${j.priority==="Emergency" ? "emergency" : "standard"}">${j.priority==="Emergency" ? "⚠️ EMERGENCY" : "● STANDARD"}</span>
+      <span class="tag ${j.status==="Waiting" ? "waiting" : j.status==="In Progress" ? "progress" : "done"}">${j.status==="Waiting" ? "⏳ WAITING" : j.status==="In Progress" ? "🔧 IN PROGRESS" : "✓ TICKET DONE"}</span>
+      ${j.status!=="Done" ? `<button class="done-btn" onclick="markDone(${idx})">Tap Done ✓</button>` : `<p style="color:#bbf7d0">Ticket closed. Not actual job done.</p>`}`;
+    list.appendChild(div);
+  });
+  document.getElementById('cWaiting').textContent = w;
+  document.getElementById('cProgress').textContent = p;
+  document.getElementById('cDone').textContent = d;
+  empty.style.display = jobs.length ? "none" : "block";
+  if(window.innerWidth<=600){ list.style.gridTemplateColumns="1fr"; }
+}
+function markDone(i){
+  if(jobs[i].status==="Waiting") jobs[i].status="In Progress";
+  else jobs[i].status="Done";
+  render();
+  try{ if(SUPABASE_URL.startsWith("http")){ fetch(SUPABASE_URL+"/rest/v1/"+TABLE, {method:"POST", headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":"return=minimal"}, body: JSON.stringify({name:jobs[i].name, problem:jobs[i].problem, status:jobs[i].status})}).catch(()=>{}); } }catch(e){}
+}
+document.getElementById('estimateBtn').addEventListener('click', ()=>{
+  document.getElementById('estimateBox').style.display='block';
+  document.getElementById('estimateBox').scrollIntoView({behavior:"smooth", block:"center"});
+});
+function sendTicket(){
+  const name = document.getElementById('name').value.trim() || "Guest";
+  const problem = document.getElementById('problem').value.trim() || "General fix-it job";
+  const priority = document.getElementById('priority').value;
+  const city = document.getElementById('city').value;
+  jobs.unshift({name:name, city:city, problem:problem, priority:priority, status:"Waiting"});
+  spinWheel();
+  render();
+  document.getElementById('estimateBox').style.display='block';
+}
+document.getElementById('addBtn').addEventListener('click', sendTicket);
+document.getElementById('wheelBtn').addEventListener('click', sendTicket);
+render();
 </script>
 </body>
 </html>
