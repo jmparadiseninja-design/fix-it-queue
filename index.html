@@ -5,178 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fix-It Queue</title>
 <style>
-*{box-sizing:border-box} body{font-family:Arial,sans-serif;background:#0f172a;color:#fff;margin:0;padding:16px}
-.wrap{max-width:760px;margin:0 auto} h1{margin:6px 0 2px} p.sub{color:#cbd5e1;margin:0 0 16px}
-.card{background:#fff;color:#111;border-radius:14px;padding:16px;margin:12px 0}
-input,textarea,select{width:100%;padding:12px;margin:6px 0 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
-button{padding:12px 16px;border:0;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px}
-.btn-add{background:#0ea5e9;color:#fff;width:100%}
-.btn-cam{background:#0f172a;color:#fff;flex:1}.btn-gal{background:#e2e8f0;color:#111;flex:1}
-.pill{display:inline-block;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:700}
-.waiting{background:#fef3c7;color:#92400e}.progress{background:#dbeafe;color:#1e40af}.done{background:#dcfce7;color:#166534}
-.pri-red{background:#fee2e2;color:#991b1b}.pri-yellow{background:#fef3c7;color:#92400e}.pri-blue{background:#dbeafe;color:#1e40af}
-.job{border-top:1px solid #e2e8f0;padding:14px 0}.job:first-child{border-top:0}
-.job h3{margin:0 0 4px}.job p{margin:4px 0;color:#475569}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.row button{background:#f1f5f9;color:#111}.row button.active{background:#0f172a;color:#fff}
-.small{font-size:13px;color:#94a3b8}.ok{color:#4ade80;font-weight:700}.err{color:#fda4af}
-img{max-width:100%;border-radius:10px;margin-top:8px}
-#preview{max-width:100%;border-radius:10px;margin-top:8px;display:none}
-.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;background:#1e293b;color:#fff}.tabs button.active{background:#fff;color:#111}
-.banner{background:#dcfce7;color:#166534;border-radius:10px;padding:10px 12px;font-weight:700;display:none;margin:10px 0}
-.badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700;margin-right:6px}
-.meta{font-size:13px;color:#475569;margin:2px 0}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f2f2f2;color:#111;font-size:14px}
+header{background:#0f2040;color:#fff;padding:10px 12px;text-align:center}header h1{margin:0;font-size:34px}
+header p{margin:4px 0 0;font-size:15px}.top{max-width:900px;margin:0 auto;padding:10px}
+.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px}label{font-size:15.5px;font-weight:700;display:block;margin:8px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #999;border-radius:8px;font-size:15.5px}
+textarea{min-height:70px}button{width:100%;padding:13px;border:0;border-radius:10px;font-size:17px;font-weight:800;cursor:pointer;margin-top:10px}
+.btn-blue{background:#1a4fd8;color:#fff}.btn-green{background:#1a7f37;color:#fff}.btn-dark{background:#222;color:#fff}
+.note{padding:10px;border-radius:8px;margin-top:10px;font-size:15px;display:none}.note.red{background:#ffe0e0;color:#8b0000;display:block}
+.estimate{background:#e8f0ff;border:2px solid #1a4fd8;border-radius:10px;padding:12px;margin-top:10px;text-align:center;font-size:19px;font-weight:900}
+.small{font-size:13px}.job{border:2px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px}
+.job.emergency{border-color:#8b0000;background:#ffe0e0}.job.standard{border-color:#e6c200;background:#fff8c2}.job.done{border-color:#1a7f37;background:#e2f5e8}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;font-size:14px;font-weight:800}.badge.emergency{background:#8b0000;color:#fff}
+.badge.standard{background:#fff3b0;color:#111;border:1px solid #999}.badge.done{background:#1a7f37;color:#fff}
+.row{display:flex;gap:8px}.row button{margin-top:8px}
+footer{background:#0f2040;color:#fff;text-align:center;padding:14px 10px;font-size:14px;line-height:1.5}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>🔧 Fix-It Queue</h1>
-<p class="sub">Customer posts a job, gets a ticket. Waiting → In Progress → Ticket Done.</p>
-<p id="status" class="small">Loading jobs...</p>
-<div id="newBanner" class="banner">✅ Message received from queue — new request added!</div>
-<div class="tabs">
-<button id="tabCust" class="active" onclick="setView('customer')">Customer View</button>
-<button id="tabOwner" onclick="setView('owner')">Owner Dashboard</button>
+<header><h1>Fix-It Queue</h1><p>Post a job with photo. Get a ticket. Get it fixed.</p><p class="small">Independent Handyman - Light Jobs Only | Not licensed for plumbing or electrical</p></header>
+<div class="top">
+<div class="card"><h2 style="margin:0;font-size:22px">Post a Job - Sender</h2>
+<div id="supaNote" class="note red" style="display:none">Could not reach Supabase - showing demo jobs. Check URL / Anon Key + RLS.</div>
+<label>Your Name</label><input id="senderName" placeholder="Your name">
+<label>Your Email / Phone</label><input id="senderContact" placeholder="Email or phone">
+<label>Receiver Email</label><input id="receiverEmail" placeholder="Receiver email">
+<label>What needs fixing?</label><textarea id="jobDesc" placeholder="Example: Kitchen tap leaking, door handle loose"></textarea>
+<label>Priority</label><select id="priority"><option value="standard">🔧 Standard</option><option value="emergency">🚨 Emergency</option></select>
+<label>Take Photo / Video - Gallery Menu Will Open</label><input type="file" id="jobPhoto" accept="image/*,video/*">
+<button class="btn-blue" onclick="showEstimate()">Press Estimate - Get Free Starting Estimate</button>
+<div id="estimateBox" class="estimate" style="display:none">Starting Estimate: $80 - $120<br><span class="small">No estimate fee. Final price may change after on-site check.</span></div>
+<button class="btn-green" onclick="addJob()">Add Job To Queue</button>
+<p class="small">Starting estimate $80-$120. Final price may change after on-site check. No estimate fee.</p></div>
+<div class="card"><h2 style="margin:0;font-size:22px">Queue - Receiver Dashboard</h2><p class="small">Tap a job to change status. Waiting -&gt; In Progress -&gt; Ticket Done. Done means ticket closed, not job done.</p><div id="jobList"></div><button class="btn-dark" onclick="loadJobs()">Refresh Queue</button></div>
 </div>
-
-<!-- CUSTOMER VIEW -->
-<div id="customerView">
-<div class="card">
-<h2 style="margin:0 0 8px">Post a Job — Sender</h2>
-<input id="senderName" placeholder="Your name — Sender">
-<input id="senderContact" placeholder="Your phone or email — Sender">
-<input id="title" placeholder="Job title — ex: Leaky faucet">
-<textarea id="desc" rows="2" placeholder="What needs fixing?"></textarea>
-<label class="small">Priority</label>
-<select id="priority"><option value="Standard">🟡 Standard — normal</option><option value="Emergency">🔴 Emergency — ASAP</option><option value="Flexible">🔵 Flexible — anytime</option></select>
-<label class="small">Preferred schedule date</label>
-<input id="schedule" type="date">
-<div class="row" style="margin:0 0 6px">
-<button type="button" class="btn-cam" onclick="document.getElementById('camInput').click()">📷 Take Photo</button>
-<button type="button" class="btn-gal" onclick="document.getElementById('galInput').click()">🖼️ Choose from Gallery</button>
-</div>
-<input type="file" id="camInput" accept="image/*" capture="environment" style="display:none">
-<input type="file" id="galInput" accept="image/*" style="display:none">
-<img id="preview">
-<p id="photoNote" class="small" style="margin:4px 0">No photo yet — tap Take Photo or Choose from Gallery.</p>
-<button class="btn-add" onclick="addJob()">+ Add Job — Get Ticket</button>
-</div>
-<div class="card" id="list"></div>
-</div>
-
-<!-- OWNER VIEW -->
-<div id="ownerView" style="display:none">
-<div class="card">
-<h2 style="margin:0 0 8px">Owner Dashboard — Receiver</h2>
-<p class="small">This is where the receiver sees all requests. Set your receiver email once.</p>
-<label class="small">Receiver email — where requests go</label>
-<input id="receiverEmail" placeholder="Receiver email — ex: jmparadiseninja@gmail.com" value="jmparadiseninja@gmail.com">
-<button class="btn-add" style="background:#0f172a" onclick="saveReceiver()">Save Receiver Email</button>
-<p id="receiverSaved" class="small"></p>
-</div>
-<div class="card" id="ownerList"></div>
-</div>
-<p class="small" style="text-align:center">Fix-It Queue • Supabase Builder Day Toronto • Ticket Done = ticket closed, not repair finished</p>
-</div>
+<footer>Fix-It Queue | Contact: 416 8782628<br>Independent Handyman - Light Jobs Only<br>Starting estimate $80-$120. Final price may change after on-site check.<br>Built from scratch for Supabase Builder Day Toronto Dec 10</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://cxutfydvzjwczlkwxvux.supabase.co";
-const SUPABASE_KEY = "sb_publishable_rcDF3LRfkpuyFUGyyJy5eA_IrU4aMtq";
-const hasKeys = SUPABASE_URL.indexOf("PASTE") === -1;
-let currentPhoto = "";
-let view = "customer";
-let receiverEmail = localStorage.getItem("fixit_receiver") || "jmparadiseninja@gmail.com";
-document.getElementById("receiverEmail").value = receiverEmail;
-let jobs = [
-  {id:1, title:"Leaky kitchen faucet", description:"Drips all night, need washer replaced", status:"Waiting", sender_name:"Maria Santos", sender_contact:"maria@email.com", priority:"Emergency", schedule_date:"2026-12-10", receiver_email:"jmparadiseninja@gmail.com", created_at:new Date().toISOString(), photo_url:""},
-  {id:2, title:"Door hinge loose", description:"Bedroom door squeaks and drops", status:"In Progress", sender_name:"Jhon Bautista", sender_contact:"437-228-6685", priority:"Standard", schedule_date:"2026-12-11", receiver_email:"jmparadiseninja@gmail.com", created_at:new Date().toISOString(), photo_url:""},
-  {id:3, title:"Light switch not working", description:"Living room switch, light only", status:"Waiting", sender_name:"Angel Bautista", sender_contact:"angel@email.com", priority:"Flexible", schedule_date:"2026-12-12", receiver_email:"jmparadiseninja@gmail.com", created_at:new Date().toISOString(), photo_url:""},
-  {id:4, title:"Toilet running", description:"Toilet keeps running after flush", status:"In Progress", sender_name:"Neil Mostajo", sender_contact:"neil@email.com", priority:"Emergency", schedule_date:"2026-12-10", receiver_email:"jmparadiseninja@gmail.com", created_at:new Date().toISOString(), photo_url:""},
-  {id:5, title:"Caulk bathroom", description:"Re-caulk tub edge", status:"Ticket Done", sender_name:"Emily Marayag", sender_contact:"emily@email.com", priority:"Standard", schedule_date:"2026-12-09", receiver_email:"jmparadiseninja@gmail.com", created_at:new Date().toISOString(), photo_url:""}
-];
-function setView(v){ view=v; document.getElementById("tabCust").className = v==="customer"?"active":""; document.getElementById("tabOwner").className = v==="owner"?"active":""; document.getElementById("customerView").style.display = v==="customer"?"block":"none"; document.getElementById("ownerView").style.display = v==="owner"?"block":"none"; render(); }
-function saveReceiver(){ receiverEmail=document.getElementById("receiverEmail").value.trim()||receiverEmail; localStorage.setItem("fixit_receiver",receiverEmail); document.getElementById("receiverSaved").textContent="Saved — new requests will show for: "+receiverEmail; render(); }
-function handleFile(input){ const f=input.files&&input.files[0]; if(!f) return; const r=new FileReader(); r.onload=function(e){ currentPhoto=e.target.result; const p=document.getElementById("preview"); p.src=currentPhoto; p.style.display="block"; document.getElementById("photoNote").textContent="Photo ready — it will show in your ticket."; }; r.readAsDataURL(f); }
-document.getElementById("camInput").addEventListener("change",function(){handleFile(this)});
-document.getElementById("galInput").addEventListener("change",function(){handleFile(this)});
-async function loadJobs(){
-  const el=document.getElementById("status");
-  if(!hasKeys){ el.innerHTML="Demo mode — add your Supabase URL + Anon Key at top of file to show real jobs"; render(); return; }
-  try{
-    const r=await fetch(SUPABASE_URL+"/rest/v1/jobs?select=*&order=created_at.desc",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
-    if(!r.ok) throw new Error("Supabase returned "+r.status);
-    const data=await r.json();
-    if(Array.isArray(data)&&data.length) jobs=data;
-    el.innerHTML='<span class="ok">● Live from Supabase — '+jobs.length+' jobs</span>';
-  }catch(e){ el.innerHTML='<span class="err">Could not reach Supabase — showing demo jobs. Check URL / Anon Key + RLS.</span>'; }
-  render();
-}
-function pill(s){ if(s==="Ticket Done") return '<span class="pill done">Ticket Done</span>'; if(s==="In Progress") return '<span class="pill progress">In Progress</span>'; return '<span class="pill waiting">Waiting</span>'; }
-function priBadge(p){ if(p==="Emergency") return '<span class="badge pri-red">🔴 Emergency</span>'; if(p==="Flexible") return '<span class="badge pri-blue">🔵 Flexible</span>'; return '<span class="badge pri-yellow">🟡 Standard</span>'; }
-function jobCard(j, isOwner){
-  const photo=j.photo_url||j.photo_data||"";
-  const sched=j.schedule_date?`📅 Schedule: ${escapeHtml(j.schedule_date)}`:"📅 Schedule: Not set";
-  const sender=`👤 Sender: ${escapeHtml(j.sender_name||"Customer")} • ${escapeHtml(j.sender_contact||"No contact")}`;
-  const recv=`📩 Receiver: ${escapeHtml(j.receiver_email||receiverEmail)}`;
-  let ownerBtns="";
-  if(isOwner){
-    ownerBtns=`<div class="row">
-      <button onclick="setStatus(${j.id},'Waiting')">Mark Received — Waiting</button>
-      <button onclick="setStatus(${j.id},'In Progress')">In Progress</button>
-      <button onclick="setStatus(${j.id},'Ticket Done')">✅ Tap Done — Received</button>
-    </div>
-    <p class="small">Tap Done means: Message received from queue, job closed in queue.</p>`;
-  } else {
-    ownerBtns=`<div class="row">
-      <button class="${j.status==="Waiting"?"active":""}" onclick="setStatus(${j.id},'Waiting')">Waiting</button>
-      <button class="${j.status==="In Progress"?"active":""}" onclick="setStatus(${j.id},'In Progress')">In Progress</button>
-      <button class="${j.status==="Ticket Done"?"active":""}" onclick="setStatus(${j.id},'Ticket Done')">Ticket Done</button>
-    </div>`;
-  }
-  let doneNote = j.status==="Ticket Done" ? `<p class="small" style="color:#166534;font-weight:700">✅ Message received from queue — Ticket Done. Priority was ${escapeHtml(j.priority||"Standard")}.</p>` : "";
-  return `<div class="job"><div style="display:flex;justify-content:space-between;gap:8px"><h3>#${j.id} — ${escapeHtml(j.title||"Job")}</h3>${pill(j.status||"Waiting")}</div>
-  <p>${priBadge(j.priority||"Standard")} ${escapeHtml(j.description||"")}</p>
-  <p class="meta">${sender}</p><p class="meta">${recv}</p><p class="meta">${sched}</p>
-  ${photo?`<img src="${photo}">`:""}${doneNote}${ownerBtns}</div>`;
-}
-function render(){
-  const list=document.getElementById("list");
-  const olist=document.getElementById("ownerList");
-  if(!jobs.length){ list.innerHTML="<h2>Jobs</h2><p>No jobs yet.</p>"; olist.innerHTML="<h2>Owner Queue</h2><p>No requests yet.</p>"; return; }
-  const sorted=[...jobs].sort((a,b)=>{ const order={Emergency:0,Standard:1,Flexible:2}; return (order[a.priority||"Standard"]-order[b.priority||"Standard"]); });
-  list.innerHTML="<h2 style='margin:0 0 8px'>Queue — "+jobs.length+" tickets</h2><p class='small'>Red = Emergency first, Yellow = Standard, Blue = Flexible. Green = Done.</p>"+sorted.map(j=>jobCard(j,false)).join("");
-  olist.innerHTML="<h2 style='margin:0 0 8px'>Receiver Queue — "+jobs.length+" requests for "+escapeHtml(receiverEmail)+"</h2><p class='small'>Sorted by priority: Emergency on top.</p>"+sorted.map(j=>jobCard(j,true)).join("");
-}
-function escapeHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function showBanner(){ const b=document.getElementById("newBanner"); b.style.display="block"; b.textContent="✅ Message received from queue — new request added! Receiver: "+receiverEmail; setTimeout(()=>{b.style.display="none"},4000); }
-async function addJob(){
-  const title=document.getElementById("title").value.trim();
-  const description=document.getElementById("desc").value.trim();
-  const sender_name=document.getElementById("senderName").value.trim()||"Customer";
-  const sender_contact=document.getElementById("senderContact").value.trim()||"No contact";
-  const priority=document.getElementById("priority").value;
-  const schedule_date=document.getElementById("schedule").value||"";
-  if(!title){ alert("Type a job title first"); return; }
-  const newJob={title,description,sender_name,sender_contact,priority,schedule_date,receiver_email:receiverEmail,photo_url:currentPhoto||null,status:"Waiting"};
-  if(!hasKeys){ newJob.id=Date.now(); newJob.created_at=new Date().toISOString(); newJob.photo_data=currentPhoto; jobs.unshift(newJob); render(); showBanner(); document.getElementById("title").value=""; document.getElementById("desc").value=""; document.getElementById("senderName").value=""; document.getElementById("senderContact").value=""; currentPhoto=""; document.getElementById("preview").style.display="none"; document.getElementById("photoNote").textContent="No photo yet — tap Take Photo or Choose from Gallery."; document.getElementById("camInput").value=""; document.getElementById("galInput").value=""; return; }
-  try{
-    const payload={title,description,status:"Waiting",sender_name,sender_contact,priority,schedule_date,receiver_email:receiverEmail};
-    if(currentPhoto && currentPhoto.length<8000) payload.photo_url=currentPhoto;
-    let r=await fetch(SUPABASE_URL+"/rest/v1/jobs",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(payload)});
-    if(!r.ok){
-      // Fallback if Supabase table doesn't have new columns yet — save basic fields only so it doesn't break
-      const basic={title,description,status:"Waiting"};
-      r=await fetch(SUPABASE_URL+"/rest/v1/jobs",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(basic)});
-      if(!r.ok) throw new Error("Could not save");
-    }
-    document.getElementById("title").value=""; document.getElementById("desc").value=""; currentPhoto=""; document.getElementById("preview").style.display="none"; showBanner(); loadJobs();
-  }catch(e){ alert("Could not save to Supabase. Check RLS policy for INSERT. Showing locally instead."); }
-}
-async function setStatus(id,status){
-  const j=jobs.find(x=>String(x.id)===String(id)); if(j) j.status=status; render();
-  if(status==="Ticket Done"){ const b=document.getElementById("newBanner"); b.style.display="block"; b.textContent="✅ Message received from queue — Ticket #"+id+" is Done."; setTimeout(()=>{b.style.display="none"},4000); }
-  if(!hasKeys) return;
-  try{ await fetch(SUPABASE_URL+"/rest/v1/jobs?id=eq."+id,{method:"PATCH",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({status})}); }catch(e){}
-}
+const SUPABASE_URL = "YOUR_SUPABASE_URL_HERE";
+const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY_HERE";
+const TABLE = "jobs";
+let supa = null;
+try{ if(SUPABASE_URL.startsWith("https://")){ supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } }catch(e){ supa = null; }
+let demoJobs = [{id:1,sender_name:"Demo - Leaky Tap",sender_contact:"demo@test.com",receiver_email:"owner@test.com",description:"Kitchen tap leaking",priority:"standard",status:"Waiting"},{id:2,sender_name:"Demo - Door Lock",sender_contact:"demo@test.com",receiver_email:"owner@test.com",description:"Front door lock stuck",priority:"emergency",status:"In Progress"}];
+function showEstimate(){ document.getElementById("estimateBox").style.display="block"; }
+function getForm(){ return {sender_name:document.getElementById("senderName").value||"No Name",sender_contact:document.getElementById("senderContact").value||"",receiver_email:document.getElementById("receiverEmail").value||"",description:document.getElementById("jobDesc").value||"No description",priority:document.getElementById("priority").value,status:"Waiting",estimate:"$80-$120"}; }
+async function addJob(){ const data=getForm(); if(!supa){ demoJobs.unshift({id:Date.now(),...data}); render(demoJobs,true); alert("Saved to demo - Supabase not connected. Check URL / Key."); return; } const {error}=await supa.from(TABLE).insert([data]); if(error){ document.getElementById("supaNote").style.display="block"; demoJobs.unshift({id:Date.now(),...data}); render(demoJobs,true); } else { document.getElementById("supaNote").style.display="none"; alert("Job added! Starting estimate $80-$120"); loadJobs(); } document.getElementById("jobDesc").value=""; document.getElementById("jobPhoto").value=""; }
+async function loadJobs(){ if(!supa){ render(demoJobs,true); return; } const {data,error}=await supa.from(TABLE).select("*").order("id",{ascending:false}); if(error){ document.getElementById("supaNote").style.display="block"; render(demoJobs,true); } else { document.getElementById("supaNote").style.display="none"; render(data,false); } }
+async function setStatus(id,newStatus,isDemo){ if(isDemo){ demoJobs=demoJobs.map(j=>j.id===id?{...j,status:newStatus}:j); render(demoJobs,true); return; } await supa.from(TABLE).update({status:newStatus}).eq("id",id); loadJobs(); }
+function render(list,isDemo){ const box=document.getElementById("jobList"); if(!list||list.length===0){ box.innerHTML="<p>No jobs yet.</p>"; return; } box.innerHTML=list.map(j=>{ const isEmergency=j.priority==="emergency"; const cls=j.status==="Ticket Done"?"done":(isEmergency?"emergency":"standard"); const badgeCls=j.status==="Ticket Done"?"done":(isEmergency?"emergency":"standard"); const badgeText=j.status==="Ticket Done"?"✅ Ticket Done":(isEmergency?"🚨 Emergency":"🔧 Standard"); return `<div class="job ${cls}"><span class="badge ${badgeCls}">${badgeText}</span> <b>${j.sender_name||""}</b><br><span class="small">${j.description||""}</span><br><span class="small">From: ${j.sender_contact||""} | To: ${j.receiver_email||""}</span><br><b>Status: ${j.status||"Waiting"}</b><br><div class="row"><button class="btn-blue" style="background:#ff8c00" onclick="setStatus(${j.id},'In Progress',${isDemo})">In Progress</button><button class="btn-green" onclick="setStatus(${j.id},'Ticket Done',${isDemo})">Tap Done</button></div></div>`; }).join(""); }
 loadJobs();
 </script>
 </body>
