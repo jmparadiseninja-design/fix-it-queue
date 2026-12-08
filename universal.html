@@ -1,33 +1,50 @@
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Universal - Fix-It Queue First + AI Estimate Second</title>
-<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#fff;margin:0;padding:14px}.card{background:#1e293b;border-radius:16px;padding:16px;max-width:760px;margin:auto}button{border:0;border-radius:12px;padding:14px;font-weight:800;cursor:pointer;width:100%;margin-top:8px}.gold{background:#f59e0b;color:#111}.blue{background:#1e3a8a;color:#fff}input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;margin-top:6px}.job{background:#0f172a;border-radius:12px;padding:12px;margin-top:10px}.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}small{color:#94a3b8}.row{display:flex;gap:8px}.row button{flex:1}.hidden{display:none}</style></head>
-<body><div class="card">
-<h2 style="margin:0">🧰 Fix-It Queue - Start Here</h2><p><small>Step 1: Job enters Queue here. Step 2: Tap job - AI Estimate. Step 3: Schedule - Do Job - Done - Paid. Call <a style="color:#f59e0b" href="tel:+14168782628">416 878 2628</a> Email: jmparadise...@gmail.com</small></p>
-<div style="background:#0f172a;border-radius:12px;padding:12px"><b>⭐ START HERE - Hackathon Demo:</b><br><small>1) Add Job to Queue 2) Tap job - AI Estimate 3) Schedule 4) Done - Paid. AI Estimate uses built-in rules, NO extra API key needed, so it never fails. Fix-It Queue uses your Supabase keys you already made.</small></div>
-<h3>＋ New Job - Add to Queue</h3>
-<input id="cust" placeholder="Customer Name"><input id="phone" placeholder="Customer Phone"><input id="addr" placeholder="Address">
-<select id="trade"><option>Handyman - Light Jobs Only</option><option>Licensed Plumber</option><option>Licensed Electrician</option><option>Painting</option><option>Drywall</option><option>Carpentry</option><option>Cleaning</option></select>
-<textarea id="desc" rows="3" placeholder="What needs fixing? Example: Moving toilet to opposite wall, repipe drainage..."></textarea>
-<div class="row"><button class="gold" onclick="document.getElementById('photoInput').click()">📸 From Gallery / Email / Files</button><button class="blue" onclick="document.getElementById('videoInput').click()">🎥 Video</button></div>
-<input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handlePhoto(this)"><input type="file" id="videoInput" accept="video/*" style="display:none" onchange="handleVideo(this)">
-<div id="mediaStatus"><small>Status: No photo/video yet - tap Photo or Video above. Email photos: Save from email to Gallery/Downloads first, then pick here.</small></div>
-<div id="photoPreview"></div>
-<button class="gold" onclick="addJob()">＋ Add To Queue - Waiting</button>
-<div id="queue"></div>
-<div id="detail" class="hidden" style="margin-top:16px;border:2px solid #f59e0b;border-radius:12px;padding:12px"><h3>Page 2 - AI Estimate for Selected Job</h3><div id="detailText"></div><button class="gold" onclick="genAI()">🤖 Generate AI Estimate From Photo + Video</button><div id="aiOut"></div><div class="row"><button class="blue" onclick="window.open('https://schedule-estimate-fix-it.vercel.app/','_blank')">📅 Schedule in Schedule Estimate</button><button class="gold" onclick="alert('Moved to In Progress - do job, then Mark Done')">Move to In Progress</button></div><button style="background:#16a34a;color:#fff" onclick="alert('Marked Done - Now Record Payment + Ask for Review')">Mark Done - Get Paid + Review</button></div>
-<div style="margin-top:16px;border-top:1px solid #334155;padding-top:12px"><small>🔗 Connected: <a style="color:#f59e0b" href="index.html">Fix-It Queue (index.html)</a> • <a style="color:#f59e0b" href="https://schedule-estimate-fix-it.vercel.app/" target="_blank">Schedule Estimate</a> • Call 416 878 2628</small></div>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal Estimates and Proposals</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f2f2f2;color:#111;font-size:14px}
+header{background:#1a0f3d;color:#fff;padding:12px;text-align:center}header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:15px}
+.top{max-width:900px;margin:0 auto;padding:10px}.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px}
+label{font-size:15.5px;font-weight:700;display:block;margin:8px 0 4px}input,select,textarea{width:100%;padding:11px;border:1px solid #999;border-radius:8px;font-size:15.5px}
+textarea{min-height:70px}button{width:100%;padding:13px;border:0;border-radius:10px;font-size:17px;font-weight:800;cursor:pointer;margin-top:10px}
+.btn-gold{background:#d4a017;color:#111}.btn-blue{background:#1a4fd8;color:#fff}.btn-green{background:#1a7f37;color:#fff}.btn-dark{background:#222;color:#fff}
+.small{font-size:13px}.proposal{background:#fffbe6;border:2px solid #d4a017;border-radius:10px;padding:12px;margin-top:10px;font-size:15px;line-height:1.5}
+.job{border:2px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px;background:#fff}
+footer{background:#1a0f3d;color:#fff;text-align:center;padding:14px 10px;font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<header><h1>Universal Estimates and Proposals</h1><p>For Any Handyman - Light Jobs Only</p><p class="small">Make an estimate, make a proposal, send it to customer</p></header>
+<div class="top">
+<div class="card">
+<label>Business Name</label><input id="biz" placeholder="Your business name">
+<label>Owner Name</label><input id="owner" placeholder="Owner name">
+<label>Customer Name</label><input id="cust" placeholder="Customer name">
+<label>Customer Email / Phone</label><input id="custContact" placeholder="Email or phone">
+<label>Job Needed</label><textarea id="job" placeholder="Example: Fix fence, paint wall, assemble shelf"></textarea>
+<label>Take Photo / Video - Gallery Menu Will Open</label><input type="file" id="photo" accept="image/*,video/*">
+<button class="btn-gold" onclick="makeEstimate()">Press Estimate - Get Starting Estimate</button>
+<div id="estBox" class="proposal" style="display:none"></div>
+<button class="btn-blue" onclick="makeProposal()">Make Proposal</button>
+<div id="propBox" class="proposal" style="display:none"></div>
+<button class="btn-green" onclick="saveJob()">Save Estimate</button>
+<p class="small">Starting estimate $80-$120 for light jobs. Final price may change after on-site check. No estimate fee. Not licensed for plumbing or electrical. Tax not included in starting estimate.</p>
 </div>
+<div class="card"><h2 style="margin:0">Saved Estimates</h2><div id="list"></div><button class="btn-dark" onclick="clearAll()">Clear Saved</button></div>
+</div>
+<footer>Universal Estimates and Proposals | Independent Handyman - Light Jobs Only<br>Contact: 416 8782628 | Starting estimate $80-$120</footer>
 <script>
-let jobs=JSON.parse(localStorage.getItem('fixit_queue_universal')||'[]');
-if(!jobs.length){jobs=[{cust:'Sample - Maria',phone:'416 000 0000',addr:'Brampton',trade:'Handyman - Light Jobs Only',desc:'Moving toilet to opposite wall, repipe drainage, raise existing drainage',status:'Waiting',photos:0}];save();}
-let sel=0,photos=0;
-function save(){localStorage.setItem('fixit_queue_universal',JSON.stringify(jobs));render();}
-function handlePhoto(el){photos+=el.files.length;document.getElementById('mediaStatus').innerHTML='Status: Photo added - Photos: '+photos;let p=document.getElementById('photoPreview');for(let f of el.files){let r=new FileReader();r.onload=e=>{let img=document.createElement('img');img.src=e.target.result;img.style.width='100px';img.style.borderRadius='10px';img.style.margin='4px';p.appendChild(img);};r.readAsDataURL(f);}}
-function handleVideo(el){document.getElementById('mediaStatus').innerHTML='Status: Video Saved';}
-function addJob(){const c=document.getElementById('cust').value.trim()||'Customer';const d=document.getElementById('desc').value.trim()||'General maintenance';jobs.unshift({cust:c,phone:document.getElementById('phone').value,addr:document.getElementById('addr').value,trade:document.getElementById('trade').value,desc:d,status:'Waiting',photos:photos});save();document.getElementById('cust').value='';document.getElementById('desc').value='';alert('Added to Queue - Waiting. Now tap the job to open AI Estimate (Page 2)');}
-function openJob(i){sel=i;document.getElementById('detail').classList.remove('hidden');document.getElementById('detailText').innerHTML='<b>'+jobs[i].cust+'</b> - '+jobs[i].trade+' - '+jobs[i].status+'<br>'+jobs[i].desc+'<br><small>Using: '+jobs[i].photos+' Photos + Description</small>';document.getElementById('detail').scrollIntoView({behavior:'smooth'});}
-function genAI(){const j=jobs[sel];const t=(j.desc+' '+j.trade).toLowerCase();let items=[];if(t.includes('toilet'))items.push({n:'Toilet Relocate / Install',p:280});if(t.includes('drain')||t.includes('repipe')||t.includes('pipe'))items.push({n:'Drain Repipe / Pipe Repair',p:320});if(t.includes('faucet')||t.includes('sink')||t.includes('tap'))items.push({n:'Faucet / Sink Repair',p:150});if(t.includes('light')||t.includes('switch')||t.includes('outlet'))items.push({n:'Light / Switch - Licensed Check Required',p:120});if(t.includes('paint'))items.push({n:'Painting - Room',p:550});if(t.includes('drywall')||t.includes('patch'))items.push({n:'Drywall Patch',p:200});if(t.includes('door'))items.push({n:'Door Repair',p:140});if(!items.length)items.push({n:'General Maintenance - Labour + Inspection',p:180},{n:'Materials - To Be Confirmed On Site',p:75});let sub=items.reduce((a,b)=>a+b.p,0);let travel=35;let tax=(sub+travel)*0.13;let total=sub+travel+tax;let html='<h4>AI Estimate - Draft</h4><p><small>AI Confidence: High - Using: '+j.photos+' Photos + Description - Final price confirmed after on-site check.</small></p>';items.forEach(it=>html+='<div>'+it.n+' - $'+it.p.toFixed(2)+' CAD</div>');html+='<hr>Subtotal $'+sub.toFixed(2)+'<br>Travel $'+travel.toFixed(2)+'<br>HST 13% $'+tax.toFixed(2)+'<br><b>Total $'+total.toFixed(2)+' CAD</b><br><span style="color:#4ade80">Competitive - Within Market Range</span><br><small>Light jobs only unless licensed trade. Edit price before sending.</small><br><button class="gold" onclick="alert(\'Saved Draft\')">Save Draft</button><button class="blue" onclick="alert(\'Sent To Homeowner For Approval - Customer can Accept\')">Send To Homeowner</button>';document.getElementById('aiOut').innerHTML=html;}
-function render(){const q=document.getElementById('queue');q.innerHTML='<h3>Queue - '+jobs.length+' jobs - Tap a job to open AI Estimate</h3>';jobs.forEach((j,i)=>{const col=j.status==='Waiting'?'#dc2626':j.status==='In Progress'?'#facc15':'#16a34a';q.innerHTML+=`<div class="job" onclick="openJob(${i})" style="cursor:pointer"><span class="badge" style="background:${col}">${j.status}</span> <b>${j.cust}</b> - ${j.trade}<br><small>${j.addr} - Tap to open AI Estimate</small><p>${j.desc}</p></div>`;});}
+function makeEstimate(){ const job=document.getElementById("job").value||"Light handyman job"; document.getElementById("estBox").style.display="block"; document.getElementById("estBox").innerHTML="<b>Starting Estimate: $80 - $120</b><br>Job: "+job+"<br><span class='small'>No estimate fee. Final price may change after on-site check.</span>"; }
+function makeProposal(){ const biz=document.getElementById("biz").value||"Your Business"; const owner=document.getElementById("owner").value||""; const cust=document.getElementById("cust").value||"Customer"; const job=document.getElementById("job").value||"Light handyman job"; const contact=document.getElementById("custContact").value||""; document.getElementById("propBox").style.display="block"; document.getElementById("propBox").innerHTML="<b>PROPOSAL - "+biz+"</b><br>Owner: "+owner+"<br>Customer: "+cust+" ("+contact+")<br>Job: "+job+"<br><b>Starting Estimate: $80 - $120</b><br>Final price may change after on-site check. No estimate fee. Independent Handyman - Light Jobs Only. Not licensed for plumbing or electrical."; }
+function getSaved(){ try{ return JSON.parse(localStorage.getItem("universalJobs")||"[]"); }catch(e){ return []; } }
+function saveJob(){ const data={biz:document.getElementById("biz").value||"",owner:document.getElementById("owner").value||"",cust:document.getElementById("cust").value||"",job:document.getElementById("job").value||"",date:new Date().toLocaleString()}; const arr=getSaved(); arr.unshift(data); localStorage.setItem("universalJobs",JSON.stringify(arr)); render(); alert("Saved!"); }
+function render(){ const arr=getSaved(); const box=document.getElementById("list"); if(arr.length===0){ box.innerHTML="<p>No saved estimates yet.</p>"; return; } box.innerHTML=arr.map(j=>"<div class='job'><b>"+(j.biz||"Business")+"</b> - "+(j.cust||"Customer")+"<br><span class='small'>"+(j.job||"")+"<br>"+(j.date||"")+"</span><br><b>Starting: $80-$120</b></div>").join(""); }
+function clearAll(){ localStorage.removeItem("universalJobs"); render(); }
 render();
-</script></body></html>
+</script>
+</body>
+</html>
